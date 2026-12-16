@@ -1,0 +1,16 @@
+product: android/app
+
+dependencies:
+  - $compose.foundation
+  - $compose.material3
+  - androidx.activity:activity-compose:1.13.0
+  - androidx.appcompat:appcompat:1.7.1
+
+settings:
+  android:
+    applicationId: "ru.ches.musicalbums.app"
+    namespace: "ru.ches.musicalbums.app"
+    versionCode: 1
+    versionName: "1.0"
+  compose: enabled
+  junit: junit-4

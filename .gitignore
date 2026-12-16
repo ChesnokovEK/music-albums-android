@@ -1,0 +1,14 @@
+# Build outputs and Kotlin caches
+build/
+.kotlin/
+
+# Local Android SDK and signing files
+/local.properties
+/keystore.properties
+*.jks
+*.keystore
+
+# Local IDE and macOS files
+/.idea/
+*.iml
+.DS_Store
