@@ -1,0 +1,73 @@
+CREATE TABLE albums (
+  collection_id INTEGER NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  artist TEXT NOT NULL,
+  release_year INTEGER,
+  artwork_url TEXT,
+  saved_at_ms INTEGER NOT NULL
+);
+
+CREATE TABLE tracks (
+  album_id INTEGER NOT NULL REFERENCES albums(collection_id) ON DELETE CASCADE,
+  track_id INTEGER NOT NULL,
+  title TEXT NOT NULL,
+  disc_number INTEGER,
+  track_number INTEGER,
+  duration_ms INTEGER,
+  PRIMARY KEY (album_id, track_id)
+);
+
+CREATE TABLE album_artwork (
+  album_id INTEGER NOT NULL PRIMARY KEY REFERENCES albums(collection_id) ON DELETE CASCADE,
+  image_bytes BLOB NOT NULL
+);
+
+selectAlbums:
+SELECT collection_id, title, artist, artwork_url
+FROM albums
+ORDER BY saved_at_ms DESC, collection_id DESC;
+
+selectSavedIds:
+SELECT collection_id FROM albums;
+
+selectAlbumById:
+SELECT * FROM albums WHERE collection_id = :albumId;
+
+selectTracksByAlbum:
+SELECT track_id, title, disc_number, track_number, duration_ms
+FROM tracks
+WHERE album_id = :albumId
+ORDER BY disc_number IS NULL, disc_number,
+         track_number IS NULL, track_number, track_id;
+
+selectArtworkByAlbum:
+SELECT album_artwork.image_bytes
+FROM album_artwork
+JOIN albums ON albums.collection_id = album_artwork.album_id
+WHERE album_artwork.album_id = :albumId;
+
+updateAlbum:
+UPDATE albums
+SET title = :title, artist = :artist, release_year = :releaseYear,
+    artwork_url = :artworkUrl, saved_at_ms = :savedAtMs
+WHERE collection_id = :albumId;
+
+insertAlbumIfAbsent:
+INSERT OR IGNORE INTO albums(collection_id, title, artist, release_year, artwork_url, saved_at_ms)
+VALUES (:albumId, :title, :artist, :releaseYear, :artworkUrl, :savedAtMs);
+
+deleteTracksByAlbum:
+DELETE FROM tracks WHERE album_id = :albumId;
+
+insertTrack:
+INSERT INTO tracks(album_id, track_id, title, disc_number, track_number, duration_ms)
+VALUES (:albumId, :trackId, :title, :discNumber, :trackNumber, :durationMs);
+
+deleteArtworkByAlbum:
+DELETE FROM album_artwork WHERE album_id = :albumId;
+
+insertArtwork:
+INSERT INTO album_artwork(album_id, image_bytes) VALUES (:albumId, :imageBytes);
+
+deleteAlbum:
+DELETE FROM albums WHERE collection_id = :albumId;

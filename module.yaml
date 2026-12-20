@@ -1,5 +1,9 @@
 product: android/app
 
+plugins:
+  sqldelight-codegen:
+    enabled: true
+
 dependencies:
   - $compose.foundation
   - $compose.material3
@@ -11,9 +15,14 @@ dependencies:
   - com.squareup.retrofit2:converter-moshi:3.0.0
   - com.squareup.okhttp3:okhttp:4.12.0
   - com.squareup.moshi:moshi:1.15.2
+  - app.cash.sqldelight:android-driver:2.1.0
+  - app.cash.sqldelight:coroutines-extensions:2.1.0
 
 test-dependencies:
   - com.squareup.okhttp3:mockwebserver:4.12.0
+  - app.cash.sqldelight:sqlite-driver:2.1.0
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
+  - app.cash.turbine:turbine:1.2.1
 
 settings:
   android:

@@ -1,0 +1,9 @@
+tasks:
+  generateDatabase:
+    action: !ru.ches.build.generateDatabase
+      sqlDir: ${module.rootDir}/sqldelight
+      outputDir: ${taskOutputDir}
+
+generated:
+  sources:
+    - directory: ${tasks.generateDatabase.action.outputDir}
