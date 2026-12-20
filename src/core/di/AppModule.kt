@@ -21,6 +21,7 @@ import ru.ches.musicalbums.app.data.remote.ItunesRemoteDataSource
 import ru.ches.musicalbums.app.data.remote.ItunesResponseConverterFactory
 import ru.ches.musicalbums.app.domain.album.AlbumRepository
 import ru.ches.musicalbums.app.ui.details.AlbumDetailsViewModel
+import ru.ches.musicalbums.app.ui.library.LibraryViewModel
 import ru.ches.musicalbums.app.ui.search.SearchViewModel
 import java.util.concurrent.TimeUnit
 
@@ -51,4 +52,5 @@ internal val appModule = module {
     single<AlbumRepository> { AlbumRepositoryImpl(get(), get(), get()) }
     viewModelOf(::SearchViewModel)
     viewModelOf(::AlbumDetailsViewModel)
+    viewModelOf(::LibraryViewModel)
 }

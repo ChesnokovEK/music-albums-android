@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Музыкальные альбомы</string>
+    <string name="nav_search">Поиск</string>
+    <string name="nav_library">Библиотека</string>
+    <string name="library_empty">Библиотека пуста</string>
+    <string name="library_go_to_search">Перейти к поиску</string>
+    <string name="library_delete">Удалить</string>
     <string name="search_title">Поиск альбомов</string>
     <string name="search_query_label">Поиск</string>
     <string name="search_clear_query">Очистить запрос</string>
