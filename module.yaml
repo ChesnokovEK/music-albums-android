@@ -5,6 +5,15 @@ dependencies:
   - $compose.material3
   - androidx.activity:activity-compose:1.13.0
   - androidx.appcompat:appcompat:1.7.1
+  - org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0
+  - io.insert-koin:koin-android:4.2.0
+  - com.squareup.retrofit2:retrofit:3.0.0
+  - com.squareup.retrofit2:converter-moshi:3.0.0
+  - com.squareup.okhttp3:okhttp:4.12.0
+  - com.squareup.moshi:moshi:1.15.2
+
+test-dependencies:
+  - com.squareup.okhttp3:mockwebserver:4.12.0
 
 settings:
   android:
@@ -14,3 +23,13 @@ settings:
     versionName: "1.0"
   compose: enabled
   junit: junit-4
+  kotlin:
+    ksp:
+      processors:
+        - com.squareup.moshi:moshi-kotlin-codegen:1.15.2
+        # Moshi's processor loads JsonClass from its own classpath.
+        - com.squareup.moshi:moshi:1.15.2
+        # Resolves type parameters from KSP symbols during adapter generation.
+        - com.squareup:kotlinpoet-ksp:1.13.2
+        # Supplies ASM Type when Moshi generates ProGuard rules.
+        - org.ow2.asm:asm:9.3

@@ -1,0 +1,11 @@
+{
+  "resultCount": 6,
+  "results": [
+    {"wrapperType":"collection","collectionType":"Album","collectionId":5000000001,"collectionName":" Discovery ","artistName":" Daft Punk ","artworkUrl100":"https://example.com/100x100bb.jpg","unknownField":true},
+    {"wrapperType":"collection","collectionId":5000000002,"collectionName":"Another Album"},
+    {"wrapperType":"collection","collectionId":5000000001,"collectionName":"Duplicate"},
+    {"wrapperType":"collection","collectionName":"Missing ID"},
+    {"wrapperType":"collection","collectionId":5000000003,"collectionName":" "},
+    {"wrapperType":"collection","collectionType":"Other","collectionId":5000000004,"collectionName":"Other"}
+  ]
+}

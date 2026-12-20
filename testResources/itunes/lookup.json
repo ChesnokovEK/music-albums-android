@@ -1,0 +1,13 @@
+{
+  "results": [
+    {"wrapperType":"collection","collectionId":99,"collectionName":"Other Album"},
+    {"wrapperType":"track","kind":"song","collectionId":99,"trackId":1,"trackName":"Other song"},
+    {"wrapperType":"collection","collectionType":"Album","collectionId":5000000001,"collectionName":"Discovery","artistName":"Daft Punk","releaseDate":"2001-03-12T08:00:00Z"},
+    {"wrapperType":"track","kind":"song","collectionId":5000000001,"trackId":30,"trackName":"Disc 2","trackTimeMillis":120000,"discNumber":2,"trackNumber":1},
+    {"wrapperType":"track","kind":"song","collectionId":5000000001,"trackId":20,"trackName":" Unknown position ","trackTimeMillis":-5,"discNumber":1,"trackNumber":0},
+    {"wrapperType":"track","kind":"song","collectionId":5000000001,"trackId":10,"trackName":"Disc 1","discNumber":1,"trackNumber":1},
+    {"wrapperType":"track","kind":"song","collectionId":5000000001,"trackId":10,"trackName":"Duplicate","discNumber":1,"trackNumber":2},
+    {"wrapperType":"track","kind":"music-video","collectionId":5000000001,"trackId":42,"trackName":"Video"},
+    {"wrapperType":"track","kind":"song","collectionId":5000000001,"trackId":43,"trackName":""}
+  ]
+}
