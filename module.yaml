@@ -36,9 +36,12 @@ settings:
     ksp:
       processors:
         - com.squareup.moshi:moshi-kotlin-codegen:1.15.2
-        # Moshi's processor loads JsonClass from its own classpath.
         - com.squareup.moshi:moshi:1.15.2
-        # Resolves type parameters from KSP symbols during adapter generation.
         - com.squareup:kotlinpoet-ksp:1.13.2
-        # Supplies ASM Type when Moshi generates ProGuard rules.
         - org.ow2.asm:asm:9.3
+
+test-settings:
+  jvm:
+    test:
+      freeJvmArgs:
+        - --enable-native-access=ALL-UNNAMED
