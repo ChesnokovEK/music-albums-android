@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Музыкальные альбомы</string>
+    <string name="search_title">Поиск альбомов</string>
+    <string name="search_query_label">Поиск</string>
+    <string name="search_clear_query">Очистить запрос</string>
+    <string name="search_initial">Введите название альбома или исполнителя</string>
+    <string name="search_empty">Альбомы не найдены</string>
+    <string name="search_retry">Повторить</string>
+    <string name="search_error">Не удалось найти альбомы</string>
+    <string name="search_network_error">Не удалось подключиться к iTunes. Проверьте подключение к интернету.</string>
+    <string name="search_rate_limited">Слишком много запросов. Попробуйте чуть позже.</string>
+    <string name="search_library_unavailable">Не удалось прочитать библиотеку</string>
+    <string name="search_album_saved">Сохранено</string>
+</resources>

@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import okhttp3.OkHttpClient
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import retrofit2.Retrofit
@@ -19,6 +20,7 @@ import ru.ches.musicalbums.app.data.remote.ItunesApi
 import ru.ches.musicalbums.app.data.remote.ItunesRemoteDataSource
 import ru.ches.musicalbums.app.data.remote.ItunesResponseConverterFactory
 import ru.ches.musicalbums.app.domain.album.AlbumRepository
+import ru.ches.musicalbums.app.ui.search.SearchViewModel
 import java.util.concurrent.TimeUnit
 
 internal val appModule = module {
@@ -46,4 +48,5 @@ internal val appModule = module {
     single { ItunesRemoteDataSource(get()) }
     single { ArtworkDownloader(get(), get(named("io"))) }
     single<AlbumRepository> { AlbumRepositoryImpl(get(), get(), get()) }
+    viewModelOf(::SearchViewModel)
 }
