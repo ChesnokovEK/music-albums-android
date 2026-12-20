@@ -12,4 +12,20 @@
     <string name="search_rate_limited">Слишком много запросов. Попробуйте чуть позже.</string>
     <string name="search_library_unavailable">Не удалось прочитать библиотеку</string>
     <string name="search_album_saved">Сохранено</string>
+    <string name="album_details_title">Альбом</string>
+    <string name="album_back">Назад</string>
+    <string name="album_unavailable">Альбом недоступен</string>
+    <string name="album_load_failed">Не удалось загрузить альбом</string>
+    <string name="album_unknown_artist">Исполнитель неизвестен</string>
+    <string name="album_tracks_title">Треки</string>
+    <string name="album_tracks_empty">В этом альбоме нет треков</string>
+    <string name="album_unknown_disc">Диск не указан</string>
+    <string name="album_disc">Диск %1$d</string>
+    <string name="album_save">Сохранить</string>
+    <string name="album_saving">Сохраняем…</string>
+    <string name="album_delete">Удалить из библиотеки</string>
+    <string name="album_deleting">Удаляем…</string>
+    <string name="album_artwork_download_failed">Не удалось скачать обложку</string>
+    <string name="album_save_failed">Не удалось сохранить альбом</string>
+    <string name="album_delete_failed">Не удалось удалить альбом</string>
 </resources>

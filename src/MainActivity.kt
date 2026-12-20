@@ -13,9 +13,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import ru.ches.musicalbums.app.ui.details.AlbumDetailsRoute
 import ru.ches.musicalbums.app.ui.search.SearchRoute
 
 class MainActivity : AppCompatActivity() {
@@ -39,7 +42,17 @@ private fun MusicAlbumsApp() {
             startDestination = "search",
             modifier = Modifier.fillMaxSize().padding(contentPadding),
         ) {
-            composable("search") { SearchRoute() }
+            composable("search") {
+                SearchRoute(onAlbumClick = { id ->
+                    navController.navigate("album/$id") { launchSingleTop = true }
+                })
+            }
+            composable(
+                route = "album/{albumId}",
+                arguments = listOf(navArgument("albumId") { type = NavType.LongType }),
+            ) {
+                AlbumDetailsRoute(onBack = { navController.popBackStack() })
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package ru.ches.musicalbums.app.ui.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,8 +28,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -43,15 +46,21 @@ import ru.ches.musicalbums.app.R
 import ru.ches.musicalbums.app.domain.album.AlbumFailure
 import ru.ches.musicalbums.app.domain.album.AlbumSummary
 import ru.ches.musicalbums.app.ui.components.AlbumArtwork
+import ru.ches.musicalbums.app.ui.components.ArtworkSource
 
 @Composable
-internal fun SearchRoute(viewModel: SearchViewModel = koinViewModel()) {
+internal fun SearchRoute(onAlbumClick: (Long) -> Unit, viewModel: SearchViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SearchScreen(state, viewModel::onQueryChanged, viewModel::onRetry)
+    SearchScreen(state, viewModel::onQueryChanged, viewModel::onRetry, onAlbumClick)
 }
 
 @Composable
-private fun SearchScreen(state: SearchUiState, onQueryChanged: (String) -> Unit, onRetry: () -> Unit) {
+private fun SearchScreen(
+    state: SearchUiState,
+    onQueryChanged: (String) -> Unit,
+    onRetry: () -> Unit,
+    onAlbumClick: (Long) -> Unit,
+) {
     val focusManager = LocalFocusManager.current
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),
@@ -67,7 +76,7 @@ private fun SearchScreen(state: SearchUiState, onQueryChanged: (String) -> Unit,
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQueryChanged,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp),
                 label = { Text(stringResource(R.string.search_query_label)) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
@@ -98,14 +107,14 @@ private fun SearchScreen(state: SearchUiState, onQueryChanged: (String) -> Unit,
                 )
             }
             key(state.query.trim()) {
-                SearchResults(state, onRetry)
+                SearchResults(state, onRetry, onAlbumClick)
             }
         }
     }
 }
 
 @Composable
-private fun SearchResults(state: SearchUiState, onRetry: () -> Unit) {
+private fun SearchResults(state: SearchUiState, onRetry: () -> Unit, onAlbumClick: (Long) -> Unit) {
     val gridState = rememberLazyGridState()
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -127,7 +136,7 @@ private fun SearchResults(state: SearchUiState, onRetry: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 items(loadState.albums, key = { it.id }) { album ->
-                    AlbumTile(album, isSaved = album.id in state.savedIds)
+                    AlbumTile(album, isSaved = album.id in state.savedIds, onClick = { onAlbumClick(album.id) })
                 }
             }
         }
@@ -146,9 +155,9 @@ private fun SearchMessage(message: String) {
 }
 
 @Composable
-private fun AlbumTile(album: AlbumSummary, isSaved: Boolean) {
-    Column {
-        AlbumArtwork(url = album.artworkUrl)
+private fun AlbumTile(album: AlbumSummary, isSaved: Boolean, onClick: () -> Unit) {
+    Column(modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick)) {
+        AlbumArtwork(source = album.artworkUrl?.let { ArtworkSource.Remote(it) } ?: ArtworkSource.Placeholder)
         Text(
             text = album.title,
             style = MaterialTheme.typography.titleMedium,

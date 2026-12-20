@@ -12,13 +12,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.Buffer
+import ru.ches.musicalbums.app.core.artwork.enlargedArtwork
 import ru.ches.musicalbums.app.domain.album.AlbumFailure
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 private const val MAX_ARTWORK_BYTES = 128L * 1024
-private val SMALL_ARTWORK_PATH = Regex("""(?<=/)100x100bb(?=\.|/|$)""")
 
 internal class ArtworkDownloader(
     private val client: OkHttpClient,
@@ -28,12 +28,8 @@ internal class ArtworkDownloader(
     suspend fun download(url: String): ByteArray {
         val original = url.toHttpUrlOrNull()
             ?: throw AlbumFailure.ArtworkDownload(IOException("Invalid artwork URL"))
-        val enlarged = original.newBuilder()
-            .encodedPath(original.encodedPath.replaceFirst(SMALL_ARTWORK_PATH, "400x400bb"))
-            .build()
-
         var lastFailure: IOException? = null
-        for (candidate in listOf(enlarged, original).distinct()) {
+        for (candidate in listOf(original.enlargedArtwork(), original).distinct()) {
             try {
                 return downloadCandidate(candidate)
             } catch (error: IOException) {
