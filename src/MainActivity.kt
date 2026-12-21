@@ -5,7 +5,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -48,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MusicAlbumsApp() {
     val navController = rememberNavController()
@@ -65,10 +70,11 @@ private fun MusicAlbumsApp() {
             }
         }
     }
+    val isKeyboardVisible = WindowInsets.isImeVisible
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
-            if (currentTab != null) {
+            if (currentTab != null && !isKeyboardVisible) {
                 NavigationBar {
                     for (tab in MainTab.entries) {
                         NavigationBarItem(
@@ -85,9 +91,11 @@ private fun MusicAlbumsApp() {
         NavHost(
             navController = navController,
             startDestination = MainTab.Search.route,
-            modifier = Modifier.fillMaxSize().padding(contentPadding),
+            modifier = Modifier.fillMaxSize().padding(contentPadding).consumeWindowInsets(contentPadding),
         ) {
-            composable(MainTab.Search.route) { SearchRoute(onAlbumClick = openAlbum) }
+            composable(MainTab.Search.route) {
+                SearchRoute(isKeyboardVisible = isKeyboardVisible, onAlbumClick = openAlbum)
+            }
             composable(MainTab.Library.route) {
                 LibraryRoute(onAlbumClick = openAlbum, onSearch = { selectTab(MainTab.Search) })
             }

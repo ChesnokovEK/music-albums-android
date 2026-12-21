@@ -18,13 +18,14 @@ internal class ItunesRemoteDataSource(private val api: ItunesApi) {
     suspend fun getAlbum(id: Long): AlbumDetails =
         request { api.lookup(id) }.toAlbumDetails(id)
 
-    private suspend fun request(call: suspend () -> Response<ItunesResponseDto>): ItunesResponseDto =
+    private suspend fun request(call: suspend () -> Response<ItunesResponseDto>): List<ItunesItemDto> =
         try {
             val response = call()
             if (!response.isSuccessful) {
                 throw AlbumFailure.Http(response.code(), HttpException(response))
             }
-            response.body() ?: throw AlbumFailure.InvalidResponse(JsonDataException("Missing response body"))
+            val body = response.body() ?: throw JsonDataException("Missing response body")
+            body.results.map { it ?: throw JsonDataException("Null item in iTunes results") }
         } catch (error: JsonDataException) {
             throw AlbumFailure.InvalidResponse(error)
         } catch (error: JsonEncodingException) {

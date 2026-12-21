@@ -14,9 +14,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,16 +28,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -45,19 +50,27 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.ches.musicalbums.app.R
 import ru.ches.musicalbums.app.domain.album.AlbumFailure
 import ru.ches.musicalbums.app.domain.album.AlbumSummary
-import ru.ches.musicalbums.app.ui.components.AlbumArtwork
-import ru.ches.musicalbums.app.ui.components.ArtworkSource
+import ru.ches.musicalbums.app.ui.components.RemoteAlbumArtwork
 
 @Composable
-internal fun SearchRoute(onAlbumClick: (Long) -> Unit, viewModel: SearchViewModel = koinViewModel()) {
+internal fun SearchRoute(
+    isKeyboardVisible: Boolean,
+    onAlbumClick: (Long) -> Unit,
+    viewModel: SearchViewModel = koinViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    SearchScreen(state, viewModel::onQueryChanged, viewModel::onRetry, onAlbumClick)
+    val query = rememberTextFieldState(initialText = state.query)
+    LaunchedEffect(query, viewModel) {
+        snapshotFlow { query.text.toString() }.collect(viewModel::onQueryChanged)
+    }
+    SearchScreen(state, query, isKeyboardVisible, viewModel::onRetry, onAlbumClick)
 }
 
 @Composable
 private fun SearchScreen(
     state: SearchUiState,
-    onQueryChanged: (String) -> Unit,
+    query: TextFieldState,
+    isKeyboardVisible: Boolean,
     onRetry: () -> Unit,
     onAlbumClick: (Long) -> Unit,
 ) {
@@ -67,32 +80,32 @@ private fun SearchScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().weight(1f)) {
-            Text(
-                text = stringResource(R.string.search_title),
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 14.dp)
-                    .semantics { heading() },
-            )
+            if (!isKeyboardVisible) {
+                Text(
+                    text = stringResource(R.string.search_title),
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.padding(start = 20.dp, top = 24.dp, end = 20.dp, bottom = 14.dp)
+                        .semantics { heading() },
+                )
+            }
             OutlinedTextField(
-                value = state.query,
-                onValueChange = onQueryChanged,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp),
+                state = query,
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = 20.dp,
+                    top = if (isKeyboardVisible) 8.dp else 0.dp,
+                    end = 20.dp,
+                ),
                 label = { Text(stringResource(R.string.search_query_label)) },
-                singleLine = true,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                onKeyboardAction = { focusManager.clearFocus() },
                 trailingIcon = {
-                    if (state.query.isNotEmpty()) {
-                        val clearLabel = stringResource(R.string.search_clear_query)
-                        IconButton(
-                            onClick = { onQueryChanged("") },
-                            modifier = Modifier.semantics { contentDescription = clearLabel },
-                        ) {
-                            Text(
-                                text = "x",
-                                style = MaterialTheme.typography.headlineSmall,
-                                modifier = Modifier.clearAndSetSemantics {},
+                    if (query.text.isNotEmpty()) {
+                        IconButton(onClick = query::clearText) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.search_clear_query),
                             )
                         }
                     }
@@ -157,7 +170,7 @@ private fun SearchMessage(message: String) {
 @Composable
 private fun AlbumTile(album: AlbumSummary, isSaved: Boolean, onClick: () -> Unit) {
     Column(modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick)) {
-        AlbumArtwork(source = album.artworkUrl?.let { ArtworkSource.Remote(it) } ?: ArtworkSource.Placeholder)
+        RemoteAlbumArtwork(album.artworkUrl)
         Text(
             text = album.title,
             style = MaterialTheme.typography.titleMedium,

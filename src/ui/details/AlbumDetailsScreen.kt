@@ -2,6 +2,7 @@ package ru.ches.musicalbums.app.ui.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,12 +34,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -81,9 +83,11 @@ internal fun AlbumDetailsRoute(onBack: () -> Unit, viewModel: AlbumDetailsViewMo
             TopAppBar(
                 title = { Text(stringResource(R.string.album_details_title)) },
                 navigationIcon = {
-                    val label = stringResource(R.string.album_back)
-                    IconButton(onClick = onBack, modifier = Modifier.semantics { contentDescription = label }) {
-                        Text("←", modifier = Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.headlineSmall)
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_back),
+                            contentDescription = stringResource(R.string.album_back),
+                        )
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
@@ -118,37 +122,40 @@ private fun AlbumDetailsContent(
 ) {
     val discs = remember(details.tracks) { details.tracks.groupBy(Track::discNumber) }
     val showDiscNumbers = discs.keys.count { it != null } > 1
-    LazyColumn(
-        modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth().fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item {
-            AlbumHeader(details, state, onToggleSaved, onRetryLibrary)
-        }
-        item {
-            Text(
-                text = stringResource(R.string.album_tracks_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(top = 12.dp).semantics { heading() },
-            )
-        }
-        if (details.tracks.isEmpty()) {
-            item { Text(stringResource(R.string.album_tracks_empty)) }
-        }
-        for ((disc, tracks) in discs) {
-            if (disc == null || showDiscNumbers) {
-                item(key = "disc-$disc") {
-                    Text(
-                        text = if (disc == null) stringResource(R.string.album_unknown_disc)
-                        else stringResource(R.string.album_disc, disc),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-                    )
-                }
+    BoxWithConstraints(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+        val artworkMaxSize = minOf(400.dp, maxHeight * 0.5f)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item {
+                AlbumHeader(details, state, artworkMaxSize, onToggleSaved, onRetryLibrary)
             }
-            items(tracks, key = { it.id }) { track -> TrackRow(track) }
+            item {
+                Text(
+                    text = stringResource(R.string.album_tracks_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 12.dp).semantics { heading() },
+                )
+            }
+            if (details.tracks.isEmpty()) {
+                item { Text(stringResource(R.string.album_tracks_empty)) }
+            }
+            for ((disc, tracks) in discs) {
+                if (disc == null || showDiscNumbers) {
+                    item(key = "disc-$disc") {
+                        Text(
+                            text = if (disc == null) stringResource(R.string.album_unknown_disc)
+                            else stringResource(R.string.album_disc, disc),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                        )
+                    }
+                }
+                items(tracks, key = { it.id }) { track -> TrackRow(track) }
+            }
         }
     }
 }
@@ -157,11 +164,12 @@ private fun AlbumDetailsContent(
 private fun AlbumHeader(
     details: AlbumDetails,
     state: AlbumDetailsUiState,
+    artworkMaxSize: Dp,
     onToggleSaved: () -> Unit,
     onRetryLibrary: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val artworkModifier = Modifier.widthIn(max = 400.dp).align(Alignment.CenterHorizontally)
+        val artworkModifier = Modifier.widthIn(max = artworkMaxSize).align(Alignment.CenterHorizontally)
         if (state.isSaved == false && !state.wasSaved) {
             RemoteAlbumArtwork(details.album.artworkUrl, artworkModifier)
         } else {

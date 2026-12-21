@@ -22,6 +22,11 @@ CREATE TABLE album_artwork (
   image_bytes BLOB NOT NULL
 );
 
+CREATE INDEX albums_saved_order ON albums(saved_at_ms DESC, collection_id DESC);
+CREATE INDEX tracks_album_order ON tracks(
+  album_id, disc_number IS NULL, disc_number, track_number IS NULL, track_number, track_id
+);
+
 selectAlbums:
 SELECT collection_id, title, artist, artwork_url
 FROM albums
