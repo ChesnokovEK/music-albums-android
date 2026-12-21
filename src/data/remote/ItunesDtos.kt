@@ -3,7 +3,7 @@ package ru.ches.musicalbums.app.data.remote
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
-internal data class ItunesResponseDto(val results: List<ItunesItemDto>)
+internal data class ItunesResponseDto(val results: List<ItunesItemDto?>)
 
 @JsonClass(generateAdapter = true)
 internal data class ItunesItemDto(

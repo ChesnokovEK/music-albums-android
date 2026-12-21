@@ -8,15 +8,15 @@ import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-internal fun ItunesResponseDto.toAlbumSummaries(): List<AlbumSummary> =
-    results.asSequence()
+internal fun List<ItunesItemDto>.toAlbumSummaries(): List<AlbumSummary> =
+    asSequence()
         .filter { it.isAlbum() }
         .mapNotNull { it.toAlbumSummary() }
         .distinctBy { it.id }
         .toList()
 
-internal fun ItunesResponseDto.toAlbumDetails(requestedId: Long): AlbumDetails {
-    val [album, releaseDate] = results.firstNotNullOfOrNull { item ->
+internal fun List<ItunesItemDto>.toAlbumDetails(requestedId: Long): AlbumDetails {
+    val [album, releaseDate] = firstNotNullOfOrNull { item ->
         if (item.collectionId == requestedId && item.isAlbum()) {
             item.toAlbumSummary()?.let { it to item.releaseDate }
         } else {
@@ -24,7 +24,7 @@ internal fun ItunesResponseDto.toAlbumDetails(requestedId: Long): AlbumDetails {
         }
     } ?: throw AlbumFailure.AlbumUnavailable(requestedId)
 
-    val tracks = results.asSequence()
+    val tracks = asSequence()
         .filter { (val wrapperType, val kind, val collectionId) ->
             collectionId == requestedId && wrapperType == "track" && kind == "song"
         }

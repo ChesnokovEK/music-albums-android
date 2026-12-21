@@ -121,15 +121,19 @@ class ItunesRemoteDataSourceTest {
     }
 
     @Test
-    fun malformedJsonMissingResultsAndNoContentAreInvalidResponses() {
+    fun malformedJsonInvalidResultsAndNoContentAreInvalidResponses() {
         val source = source()
-        listOf(fixture("malformed"), MockResponse().setBody("{}"), MockResponse().setResponseCode(204))
-            .forEach { response ->
-                server.enqueue(response)
-                assertThrows(AlbumFailure.InvalidResponse::class.java) {
-                    runBlocking { source.search("album") }
-                }
+        listOf(
+            fixture("malformed"),
+            MockResponse().setBody("{}"),
+            MockResponse().setBody("""{"results":[null]}"""),
+            MockResponse().setResponseCode(204),
+        ).forEach { response ->
+            server.enqueue(response)
+            assertThrows(AlbumFailure.InvalidResponse::class.java) {
+                runBlocking { source.search("album") }
             }
+        }
     }
 
     @Test

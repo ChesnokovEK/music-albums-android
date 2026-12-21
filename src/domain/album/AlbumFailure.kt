@@ -5,4 +5,6 @@ sealed class AlbumFailure(cause: Throwable? = null) : Exception(cause) {
     class Http(val code: Int, cause: Throwable) : AlbumFailure(cause)
     class InvalidResponse(cause: Throwable) : AlbumFailure(cause)
     class AlbumUnavailable(val id: Long) : AlbumFailure()
+    class Storage(cause: Throwable) : AlbumFailure(cause)
+    class ArtworkDownload(cause: Throwable) : AlbumFailure(cause)
 }
