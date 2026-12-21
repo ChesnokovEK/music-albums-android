@@ -36,6 +36,34 @@ class AlbumLocalDataSourceTest {
     fun closeDriver() = driver.close()
 
     @Test
+    fun upgradesV1ToTheFreshSchemaAndPreservesTheLibrary() = runTest {
+        val schema = MusicAlbumsDatabase.Schema
+        assertEquals(2L, schema.version)
+        val v1 = checkNotNull(javaClass.getResource("/sqldelight/library-v1.sql")).readText()
+        for (statement in v1.split(';').filter { it.isNotBlank() }) {
+            driver.execute(null, statement, 0)
+        }
+
+        schema.migrate(driver, 1, schema.version)
+
+        val indexes = indexDefinitions(driver)
+        assertEquals(setOf("albums_saved_order", "tracks_album_order"), indexes.keys)
+        JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { fresh ->
+            schema.create(fresh)
+            assertEquals(indexDefinitions(fresh), indexes)
+        }
+        val local = AlbumLocalDataSource(database, StandardTestDispatcher(testScheduler))
+        val original = AlbumSummary(42, "Original album", "Artist", null)
+        val tracks = listOf(
+            Track(1, "First track", 1000, 1, 1),
+            Track(2, "Second track", null, 1, 2),
+        )
+        assertEquals(listOf(original), local.observeLibrary().first())
+        assertEquals(AlbumDetails(original, 2004, tracks), local.getAlbum(42))
+        assertContentEquals(artwork, local.observeSavedArtwork(42).first())
+    }
+
+    @Test
     fun ordersAlbumsAndTracksAndReplacesTheExistingAlbum() = runTest {
         MusicAlbumsDatabase.Schema.create(driver)
         var savedAt = 100L
@@ -122,6 +150,15 @@ class AlbumLocalDataSourceTest {
             assertContentEquals(artwork, local.observeSavedArtwork(album.id).first())
         }
     }
+
+    private fun indexDefinitions(db: JdbcSqliteDriver): Map<String, String> =
+        db.executeQuery(null, "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL", { cursor ->
+            QueryResult.Value(buildMap {
+                while (cursor.next().value) {
+                    put(checkNotNull(cursor.getString(0)), checkNotNull(cursor.getString(1)))
+                }
+            })
+        }, 0).value
 
     private fun rowCount(table: String): Long =
         driver.executeQuery(null, "SELECT count(*) FROM $table", { cursor ->

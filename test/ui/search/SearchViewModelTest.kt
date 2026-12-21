@@ -132,7 +132,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun retriesImmediatelyAndShowsEmptyResults() = runTest {
+    fun retriesNetworkAndParsingErrorsImmediatelyAndShowsEmptyResults() = runTest {
         val failure = AlbumFailure.Network(IOException("offline"))
         repository.result = { throw failure }
         withViewModel { viewModel ->
@@ -141,11 +141,17 @@ class SearchViewModelTest {
             runCurrent()
             assertEquals(failure, assertIs<SearchLoadState.Error>(viewModel.uiState.value.loadState).failure)
 
+            val invalidResponse = AlbumFailure.InvalidResponse(IllegalArgumentException("Invalid results"))
+            repository.result = { throw invalidResponse }
+            viewModel.onRetry()
+            runCurrent()
+            assertEquals(SearchLoadState.Error(invalidResponse), viewModel.uiState.value.loadState)
+
             repository.result = { emptyList() }
             viewModel.onRetry()
             viewModel.onRetry()
             runCurrent()
-            assertEquals(listOf("daft", "daft"), repository.calls)
+            assertEquals(listOf("daft", "daft", "daft"), repository.calls)
             assertEquals(SearchLoadState.Empty, viewModel.uiState.value.loadState)
         }
     }

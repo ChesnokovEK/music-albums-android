@@ -69,12 +69,18 @@ class AlbumDetailsViewModelTest {
         runCurrent()
         assertEquals(AlbumDetailsLoadState.Error(failure), viewModel.uiState.value.loadState)
 
+        val invalidResponse = AlbumFailure.InvalidResponse(IllegalArgumentException("Invalid results"))
+        repository.load = { throw invalidResponse }
+        viewModel.retryLoad()
+        runCurrent()
+        assertEquals(AlbumDetailsLoadState.Error(invalidResponse), viewModel.uiState.value.loadState)
+
         repository.load = { album }
         viewModel.retryLoad()
         viewModel.retryLoad()
         runCurrent()
 
-        assertEquals(2, repository.lookups)
+        assertEquals(3, repository.lookups)
         assertEquals(AlbumDetailsLoadState.Content(album), viewModel.uiState.value.loadState)
     }
 
